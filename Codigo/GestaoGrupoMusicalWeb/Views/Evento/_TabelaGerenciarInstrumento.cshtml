@@ -38,7 +38,7 @@
                             @item.Confirmados
                         </td>
                         <td class="py-3 border-0 d-flex flex-column flex-lg-row gap-3">
-                            <form id="@(item.IdApresentacao + "_notificar")" asp-controller="InstrumentoMusical" asp-action="NotificarViaEmail" asp-route-Id="@item.IdApresentacao" asp-route-IdInstrumento="@item.IdInstrumento" method="post">
+                            <form data-bloquear-duplo="true" id="@(item.IdApresentacao + "_notificar")" asp-controller="InstrumentoMusical" asp-action="NotificarViaEmail" asp-route-Id="@item.IdApresentacao" asp-route-IdInstrumento="@item.IdInstrumento" method="post">
                                 <a role="button" class="btn btn-sm btn-secondary"
                                    data-bs-toggle="modal" data-bs-target="#notificarMovimentacaoModal"
                                    onclick="showModal('@(item.IdApresentacao + "_notificar")', 'notificarMovimentacaoModal')">
@@ -46,7 +46,7 @@
                                     Notificar
                                 </a>
                             </form>
-                            <form id="@(item.IdApresentacao + "_delete")" asp-controller="InstrumentoMusical" asp-action="DeleteMovimentacao" asp-route-Id="@item.IdApresentacao" asp-route-IdInstrumento="@item.IdInstrumento" method="post">
+                            <form data-bloquear-duplo="true" id="@(item.IdApresentacao + "_delete")" asp-controller="InstrumentoMusical" asp-action="DeleteMovimentacao" asp-route-Id="@item.IdApresentacao" asp-route-IdInstrumento="@item.IdInstrumento" method="post">
                                 <a role="button" class="btn btn-sm btn-secondary"
                                    data-bs-toggle="modal" data-bs-target="#excluirMovimentacaoModal"
                                    onclick="showModal('@(item.IdApresentacao + "_delete")', 'excluirMovimentacaoModal')">
