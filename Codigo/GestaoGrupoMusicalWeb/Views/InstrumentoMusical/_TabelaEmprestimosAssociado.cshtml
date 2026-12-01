@@ -39,7 +39,7 @@
                     @if (!item.Status)
                     {
                         <td class="py-3 border-0 d-flex flex-column flex-lg-row gap-3">
-                            <form id="@(item.Id + "_confirmar")" asp-controller="InstrumentoMusical" asp-action="ConfirmarMovimentacao" asp-route-idMovimentacao="@item.Id" method="post">
+                            <form data-bloquear-duplo="true" id="@(item.Id + "_confirmar")" asp-controller="InstrumentoMusical" asp-action="ConfirmarMovimentacao" asp-route-idMovimentacao="@item.Id" method="post">
                                 <a role="button" class="btn btn-sm btn-secondary"
                                    data-bs-toggle="modal" data-bs-target="#associadoEmprestimoModal"
                                    onclick="showModal('@(item.Id + "_confirmar")', 'associadoEmprestimoModal')">
