@@ -8,7 +8,7 @@
 <h1 class="fs-5">@ViewData["Title"]</h1>
 
 <div class="container mt-4">
-    <form asp-controller="InstrumentoMusical" asp-action="Movimentar">
+    <form data-bloquear-duplo="true" asp-controller="InstrumentoMusical" asp-action="Movimentar">
         <input asp-for="IdInstrumentoMusical" class="form-control" type="hidden" />
         <div class="row mb-3">
             <div class="col-lg-6">
