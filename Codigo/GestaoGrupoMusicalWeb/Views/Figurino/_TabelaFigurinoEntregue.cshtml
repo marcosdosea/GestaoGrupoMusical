@@ -31,7 +31,7 @@
                     @if (@movimentacao.Status.Equals("Aguardando Confirmação"))
                     {
                         <td class="py-3 border-0 d-flex flex-column flex-lg-row gap-3">
-                            <form id="@(movimentacao.Id + "_confirmar")" asp-controller="Figurino" asp-action="ConfirmarMovimentacao" asp-route-idMovimentacao="@movimentacao.Id" method="post">
+                            <form data-bloquear-duplo="true" id="@(movimentacao.Id + "_confirmar")" asp-controller="Figurino" asp-action="ConfirmarMovimentacao" asp-route-idMovimentacao="@movimentacao.Id" method="post">
                                 <a role="button" class="btn btn-sm btn-secondary"
                            data-bs-toggle="modal" data-bs-target="#associadoEntregueModal"
                            onclick="showModal('@(movimentacao.Id + "_confirmar")', 'associadoEntregueModal')">
