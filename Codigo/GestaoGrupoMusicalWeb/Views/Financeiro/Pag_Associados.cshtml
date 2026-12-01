@@ -36,7 +36,7 @@
             </div>
         }
 
-        <form asp-action="Pag_Associados">
+        <form data-bloquear-duplo="true" asp-action="Pag_Associados">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="IdReceita" />
 
