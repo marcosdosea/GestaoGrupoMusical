@@ -21,7 +21,7 @@
             @Core.Service.PapelGrupoDisplay.Nome(item.Papel)
         </td>
         <td class="p-3">
-            <form asp-action="Create" asp-controller="Colaborador" method="post" class="d-flex flex-wrap align-items-center gap-2">
+            <form data-bloquear-duplo="true" asp-action="Create" asp-controller="Colaborador" method="post" class="d-flex flex-wrap align-items-center gap-2">
                 <input type="hidden" name="Id" value="@item.Id" />
                 <select name="IdPapelGrupo" class="form-select form-select-sm w-auto" aria-label="Papel">
                     @foreach (var papel in papeis)
