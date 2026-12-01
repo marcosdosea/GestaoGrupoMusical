@@ -18,7 +18,7 @@
     </nav>
     <hr />
     <br />
-    <form id="formSolicitacao" asp-action="GerenciarSolicitacaoEventoModel">
+    <form data-bloquear-duplo="true" id="formSolicitacao" asp-action="GerenciarSolicitacaoEventoModel">
         <div class="form-group" hidden>
             <label asp-for="Id" class="control-label"></label>
             <input asp-for="Id" readonly class="form-control" />
