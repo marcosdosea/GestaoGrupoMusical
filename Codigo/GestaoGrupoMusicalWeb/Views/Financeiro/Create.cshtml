@@ -19,7 +19,7 @@
         <hr />
     </div>
  
-    <form id="formCreate" asp-action="Create" class="container">
+    <form id="formCreate" asp-action="Create" data-bloquear-duplo="true" class="container">
         <div class="form-group mb-4">
             <label asp-for="Descricao" class="control-label"></label>
             <textarea asp-for="Descricao" style="height: 100px;" class="form-control" maxlength="100" id="descricaoTextArea" oninput="updateCharacterDescricao()"></textarea>
@@ -72,7 +72,7 @@
                             Não
                         </a>
 
-                        <form method="post"
+                        <form data-bloquear-duplo="true" method="post"
                               asp-controller="Financeiro"
                               asp-action="NotificarFinanceiroViaEmail">
 
