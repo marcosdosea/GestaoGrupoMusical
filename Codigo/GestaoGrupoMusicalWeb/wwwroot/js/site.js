@@ -91,3 +91,38 @@ if(toggleSenhaAtual != null){
         }
     });
 }
+
+// Impede o reenvio duplo de formulários de cadastro marcados com data-bloquear-duplo
+// (ex.: toque duplo em celular ou conexão lenta gerando dois POSTs e dois registros).
+(function () {
+    var SELETOR_BOTOES = 'input[type="submit"], button[type="submit"], button:not([type])';
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-bloquear-duplo')) return;
+
+        // Validações feitas pelo próprio formulário (ex.: regente obrigatório) cancelam o envio.
+        if (e.defaultPrevented) return;
+
+        if (form.dataset.enviando === 'true') {
+            e.preventDefault();
+            return;
+        }
+
+        form.dataset.enviando = 'true';
+        form.querySelectorAll(SELETOR_BOTOES).forEach(function (botao) {
+            botao.disabled = true;
+        });
+    });
+
+    // Ao voltar pelo histórico do navegador, a página pode ser restaurada do cache com o botão travado.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        document.querySelectorAll('form[data-bloquear-duplo]').forEach(function (form) {
+            form.dataset.enviando = '';
+            form.querySelectorAll(SELETOR_BOTOES).forEach(function (botao) {
+                botao.disabled = false;
+            });
+        });
+    });
+})();
