@@ -42,7 +42,7 @@
         </dd>
     </dl>
     
-    <form asp-action="Delete">
+    <form data-bloquear-duplo="true" asp-action="Delete">
         <input type="hidden" name="idGrupoMusical" value="@Model.IdGrupoMusical" />
         <input type="hidden" name="idPessoa" value="@Model.IdPessoa"/>
         <input type="submit" value="Excluir" class="btn btn-danger" /> |

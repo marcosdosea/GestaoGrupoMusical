@@ -30,7 +30,7 @@
         </dd>
     </dl>
 
-    <form asp-action="Delete">
+    <form data-bloquear-duplo="true" asp-action="Delete">
         <input type="hidden" name="idGrupoMusical" value="@ViewBag.idGrupoMusical" />
         <input type="submit" value="Remover" class="btn btn-danger" /> |
         <a asp-action="Index" asp-route-id="@ViewBag.idGrupoMusical" asp-route-NomeGrupo="@ViewBag.nomeGrupo">Cancelar</a>

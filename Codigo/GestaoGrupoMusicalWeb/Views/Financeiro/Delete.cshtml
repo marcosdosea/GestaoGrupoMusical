@@ -36,7 +36,7 @@
             </dd>
         </dl>
 
-        <form asp-action="Delete">
+        <form data-bloquear-duplo="true" asp-action="Delete">
             <input type="hidden" asp-for="Id" />
             <input type="submit" value="Excluir" class="btn btn-danger" />
             <a asp-action="Index" class="btn btn-secondary">Cancelar</a>

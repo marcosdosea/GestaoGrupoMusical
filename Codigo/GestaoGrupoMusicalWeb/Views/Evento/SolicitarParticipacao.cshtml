@@ -87,7 +87,7 @@
             <a asp-controller="Ensaio" asp-action="EnsaiosAssociado" class="btn btn-secondary col-auto col-lg-1">Voltar</a>
             @if (Model.PodeCancelar)
             {
-                <form asp-action="CancelarSolicitacao" method="post">
+                <form data-bloquear-duplo="true" asp-action="CancelarSolicitacao" method="post">
                     <input type="hidden" name="idEvento" value="@Model.Id" />
                     <button type="submit" class="btn btn-outline-secondary">Cancelar Solicitação</button>
                 </form>
@@ -114,7 +114,7 @@
                         <span>Ao confirmar, sua participação já fica <b>garantida</b>, enquanto houver vagas para o instrumento.</span>
                     </div>
                 }
-                <form asp-action="ConfirmarSolicitacao" method="post">
+                <form data-bloquear-duplo="true" asp-action="ConfirmarSolicitacao" method="post">
                     <input type="hidden" name="IdEvento" value="@Model.Id" />
 
                     <div class="form-group mb-4">

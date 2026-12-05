@@ -9,7 +9,7 @@
     <h1 class="fs-5">@ViewData["Title"]</h1>
 
     <div class="container mt-4">
-        <form asp-action="Movimentar">
+        <form data-bloquear-duplo="true" asp-action="Movimentar">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="row mb-3">
@@ -118,7 +118,7 @@
         <script>
             function bloquearNoSubmit(btn){
                 setTimeout(() => {
-                    if(!btn.form.checkValidity){
+                    if(!btn.form.checkValidity()){
                         return; // não bloqueia form inválido.
                     }
                     btn.disabled = true;

@@ -4,7 +4,7 @@
     ViewData["Title"] = "Cadastro";
 }
 
-<form asp-controller="Identity" asp-action="Cadastrar">
+<form data-bloquear-duplo="true" asp-controller="Identity" asp-action="Cadastrar">
     <h1 class="h3 mb-4 fw-normal text-center">@ViewData["Title"]</h1>
 
     <div class="form-group">

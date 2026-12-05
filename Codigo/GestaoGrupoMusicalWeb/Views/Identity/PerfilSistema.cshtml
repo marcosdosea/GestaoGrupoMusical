@@ -8,7 +8,7 @@
     <div class="row">
         <h1 class="p-3 bg-danger  bg-opacity-75 text-white fs-5">@ViewData["Title"]</h1>
     </div>
-    <form asp-controller="Identity" asp-action="PerfilSistema">
+    <form data-bloquear-duplo="true" asp-controller="Identity" asp-action="PerfilSistema">
         <div class="row col-lg-8 col-xl-7">
             <div>
                 <label class="control-label" asp-for="CurrentPassword"></label>
