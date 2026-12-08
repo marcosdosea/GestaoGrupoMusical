@@ -648,7 +648,7 @@ public partial class GrupoMusicalContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("descricao");
             entity.Property(e => e.Tamanho)
-                .HasMaxLength(2)
+                .HasMaxLength(3)
                 .HasColumnName("tamanho");
         });
 
