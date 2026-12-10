@@ -1,5 +1,4 @@
 -- Atualiza os tipos de instrumento (tabela tipoinstrumento) para a lista oficial do grupo.
---
 -- Regras:
 --  * Renomeia in place os tipos antigos (SURDO 1, DOBRA 18, etc.), preservando o id,
 --    para que instrumentos, eventos e pessoas já vinculados continuem apontando para o mesmo tipo.
@@ -8,9 +7,6 @@
 --  * Tipos antigos que não estão na lista NÃO são removidos: a última consulta os lista
 --    para revisão manual (podem estar em uso e exigem decisão sua).
 --  * Script idempotente: pode ser executado mais de uma vez sem duplicar registros.
---
--- Banco: MySQL/MariaDB. Faça backup antes de executar.
-
 START TRANSACTION;
 
 -- 1) Renomear tipos antigos existentes (sem duplicar caso o nome novo já exista)

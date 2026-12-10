@@ -5,8 +5,6 @@
 --  * Tipos que já existem (comparação de nome sem diferença de maiúsculas/minúsculas) são ignorados.
 --  * Novos ids = maior id atual + 1, em sequência (tipoinstrumento.id não é AUTO_INCREMENT).
 --  * Idempotente: pode ser executado mais de uma vez sem duplicar registros.
---
--- Banco: MySQL/MariaDB.
 
 START TRANSACTION;
 
