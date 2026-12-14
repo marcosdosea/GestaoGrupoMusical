@@ -785,8 +785,8 @@ namespace Core.Migrations
 
                     b.Property<string>("Tamanho")
                         .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("varchar(2)")
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)")
                         .HasColumnName("tamanho");
 
                     b.HasKey("Id")
