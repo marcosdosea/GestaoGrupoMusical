@@ -92,7 +92,7 @@ namespace Service
                                 IdTipoInstrumento = idInstrumentoNaoDefinido,
                                 IdPapelGrupoPapelGrupo = 5, // Regente
                                 Status = "INSCRITO",
-                                Presente = 0,
+                                Presente = 1,
                                 JustificativaAceita = 0
                             });
                         }
@@ -257,7 +257,8 @@ namespace Service
                         IdPessoa = idRegente,
                         IdTipoInstrumento = idInstrumentoNaoDefinido,
                         IdPapelGrupoPapelGrupo = 5, // Papel de Regente
-                        Status = "INSCRITO"
+                        Status = "INSCRITO",
+                        Presente = 1
                     };
                     _context.Eventopessoas.Add(novoRegente);
                 }
@@ -695,7 +696,7 @@ namespace Service
                         IdTipoInstrumento = idTipoInstrumento,
                         IdPapelGrupoPapelGrupo = 1, // ASSOCIADO
                         Status = statusInscricao,
-                        Presente = 0,
+                        Presente = 1,
                         JustificativaAceita = 0
                     };
 
