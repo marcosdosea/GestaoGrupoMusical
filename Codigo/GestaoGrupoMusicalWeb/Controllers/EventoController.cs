@@ -608,17 +608,8 @@ namespace GestaoGrupoMusicalWeb.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Checa se NINGUÉM tem presença OU justificativa aceita. Se for true, a lista é virgem.
-            bool isListaNova = !eventoFrequenciaData.Frequencias.Any(f => f.Presente || f.JustificativaAceita);
-
-            if (isListaNova)
-            {
-                foreach (var freq in eventoFrequenciaData.Frequencias)
-                {
-                    freq.Presente = true; // Inicia todos como presentes na primeira vez
-                }
-            }
-
+            // A marcação inicial (presente) já vem gravada no banco na criação do registro.
+            // Não há mais redefinição automática aqui, para não desfazer ausências salvas.
             var evento = _eventoService.Get(id);
             if (evento == null)
             {
