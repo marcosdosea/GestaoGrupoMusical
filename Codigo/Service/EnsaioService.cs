@@ -42,7 +42,8 @@ namespace Service
                             {
                                 IdEnsaio = ensaio.Id,
                                 IdPessoa = id,
-                                IdPapelGrupo = 5 //5 significa que seja um Regente!
+                                IdPapelGrupo = 5, //5 significa que seja um Regente!
+                                Presente = 1
                             });
                         }
                         _context.Ensaiopessoas.AddRange(p);
@@ -65,7 +66,8 @@ namespace Service
                                 {
                                     IdPessoa = id,
                                     IdEnsaio = ensaio.Id,
-                                    IdPapelGrupo = (int)PapelGrupo.ASSOCIADO
+                                    IdPapelGrupo = (int)PapelGrupo.ASSOCIADO,
+                                    Presente = 1
                                 });
                             }
                             _context.AddRange(ep);
@@ -298,11 +300,7 @@ namespace Service
         {
             try
             {
-                frequencia.AssociadosDTO = frequencia.AssociadosDTO?.Where
-                    (e => e.JustificativaAceita != e.JustificativaAceita
-                    || e.Presente != e.Presente).ToList();
-
-                if(frequencia.AssociadosDTO == null || !frequencia.AssociadosDTO.Any())
+                if (frequencia.AssociadosDTO == null || !frequencia.AssociadosDTO.Any())
                 {
                     return HttpStatusCode.BadRequest;
                 }

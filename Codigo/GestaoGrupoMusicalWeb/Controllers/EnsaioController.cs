@@ -299,17 +299,9 @@ namespace GestaoGrupoMusicalWeb.Controllers
 
             var listaAssociadosAtivos = _ensaioService.GetAssociadoAtivos(id);
 
-            // Verifica se é uma lista "nova" (ninguém tem presença ou justificativa registrada ainda)
-            bool isListaNova = !listaAssociadosAtivos.Any(a => a.Presente == 1 || a.JustificativaAceita == 1);
-
             foreach (AssociadoDTO la in listaAssociadosAtivos)
             {
-                // Se for a primeira vez abrindo a lista, inicia todos como Presente
-                if (isListaNova)
-                {
-                    la.Presente = 1;
-                }
-
+                // A marcação inicial (presente) já vem gravada no banco na criação do registro.
                 la.PresenteModel = la.Presente;
                 la.JustificativaAceitaModel = la.JustificativaAceita;
             }
