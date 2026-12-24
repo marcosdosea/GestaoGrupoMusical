@@ -94,6 +94,8 @@ namespace GestaoGrupoMusicalWeb.Controllers
             String mensagem = String.Empty;
             IEnumerable<Manequim> listaManequim = _manequim.GetAll();
 
+            ExigirDataEntrada(pessoaViewModel);
+
             if (await _pessoaService.AssociadoExist(pessoaViewModel.Email))
             {
                 mensagem = "<b>Alerta!</b> Email já está em uso";
@@ -135,12 +137,12 @@ namespace GestaoGrupoMusicalWeb.Controllers
                         break;
 
                     case HttpStatusCode.BadRequest:
-                        mensagem = "<b>Alerta</b> ! Não foi possível cadastrar, a data de entrada deve ser menor que " + DateTime.Now.ToShortDateString();
+                        mensagem = "<b>Alerta</b> ! Não foi possível cadastrar, a data de entrada não pode ser futura.";
                         Notificar(mensagem, Notifica.Alerta);
                         break;
 
                     case HttpStatusCode.NotAcceptable:
-                        mensagem = "<b>Alerta</b> ! Não foi possível cadastrar, a data de nascimento deve ser menor que " + DateTime.Now.ToShortDateString() + " e menor que 120 anos ";
+                        mensagem = "<b>Alerta</b> ! Não foi possível cadastrar, a data de nascimento não pode ser futura e a idade deve ser menor que 120 anos.";
                         Notificar(mensagem, Notifica.Alerta);
                         break;
 
@@ -159,6 +161,17 @@ namespace GestaoGrupoMusicalWeb.Controllers
 
             pessoaViewModel.ListaManequim = new SelectList(listaManequim, "Id", "Tamanho", null);
             return View("Create", pessoaViewModel);
+        }
+
+        /// <summary>
+        /// A data de entrada é obrigatória no cadastro e na edição de associados.
+        /// </summary>
+        private void ExigirDataEntrada(PessoaViewModel pessoaViewModel)
+        {
+            if (pessoaViewModel.DataEntrada == null)
+            {
+                ModelState.AddModelError(nameof(PessoaViewModel.DataEntrada), "O campo Data de entrada é obrigatório.");
+            }
         }
 
         // GET: PessoaController/Edit/5
@@ -181,6 +194,8 @@ namespace GestaoGrupoMusicalWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> Edit(int id, PessoaViewModel pessoaViewModel)
         {
+            ExigirDataEntrada(pessoaViewModel);
+
             var cpf = _pessoaService.GetCPFExistente(id,pessoaViewModel.Cpf);
 
             if (cpf)
@@ -197,18 +212,23 @@ namespace GestaoGrupoMusicalWeb.Controllers
                     case HttpStatusCode.OK:
                         Notificar("Associado <b>Editado</b> com <b>Sucesso</b>", Notifica.Sucesso);
                         return RedirectToAction(nameof(Index));
-                    case HttpStatusCode.InternalServerError:
-                        Notificar("<b>Erro</b> ! Desculpe, ocorreu um erro durante o <b>Editar</b> do associado.", Notifica.Erro);
+                    case HttpStatusCode.NotFound:
+                        Notificar("<b>Alerta</b> ! Associado não encontrado.", Notifica.Alerta);
+                        break;
+                    case HttpStatusCode.Conflict:
+                        Notificar("<b>Alerta</b> ! O CPF do associado não pode ser alterado.", Notifica.Alerta);
                         break;
                     case HttpStatusCode.BadRequest:
-                        mensagem = "<b>Alerta</b> ! Não foi possível editar, a data de entrada deve ser menor que " + DateTime.Now.ToShortDateString();
+                        mensagem = "<b>Alerta</b> ! Não foi possível editar, a data de entrada não pode ser futura.";
                         Notificar(mensagem, Notifica.Alerta);
                         break;
                     case HttpStatusCode.NotAcceptable:
-                        mensagem = "<b>Alerta</b> ! Não foi possível editar, a data de nascimento deve ser menor que " + DateTime.Now.ToShortDateString() + " e menor que 120 anos ";
+                        mensagem = "<b>Alerta</b> ! Não foi possível editar, a data de nascimento não pode ser futura e a idade deve ser menor que 120 anos.";
                         Notificar(mensagem, Notifica.Alerta);
                         break;
-
+                    default:
+                        Notificar("<b>Erro</b> ! Desculpe, ocorreu um erro durante o <b>Editar</b> do associado.", Notifica.Erro);
+                        break;
                 }
             }
 
