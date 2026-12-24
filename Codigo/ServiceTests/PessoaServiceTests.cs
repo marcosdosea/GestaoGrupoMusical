@@ -263,6 +263,129 @@ namespace Service.Tests
         }
 
 
+
+        [TestMethod()]
+        public async Task CreateTest_DataEntradaFutura_NaoSalva()
+        {
+            var resultado = await _pessoaService.Create(new Pessoa
+            {
+                Cpf = "123.456.789-09",
+                Nome = "Futuro Teste",
+                Sexo = "M",
+                Cep = "49520-111",
+                Estado = "SE",
+                Telefone1 = "79999999999",
+                Email = "futuro@gmail.com",
+                DataEntrada = DateTime.Today.AddDays(1),
+                Ativo = 1,
+                IsentoPagamento = 1,
+                IdGrupoMusical = 1,
+                IdPapelGrupo = 1,
+                IdManequim = 1
+            });
+
+            Assert.AreEqual(System.Net.HttpStatusCode.BadRequest, resultado);
+            Assert.AreEqual(3, _pessoaService.GetAll().Count());
+        }
+
+        [TestMethod()]
+        public async Task EditTest_PreservaCamposForaDoFormulario()
+        {
+            await _pessoaService.Create(new Pessoa
+            {
+                Id = 10,
+                Cpf = "98765432100",
+                Nome = "Edita Teste",
+                Sexo = "F",
+                Cep = "49520111",
+                Estado = "SE",
+                Telefone1 = "79999999999",
+                Email = "edita@gmail.com",
+                DataEntrada = DateTime.Today.AddYears(-1),
+                DataSaida = DateTime.Today.AddMonths(-1),
+                MotivoSaida = "Mudou de cidade",
+                Ativo = 1,
+                IsentoPagamento = 1,
+                IdGrupoMusical = 1,
+                IdPapelGrupo = 1,
+                IdManequim = 1
+            });
+            var antes = _pessoaService.Get(10);
+            var dataSaidaOriginal = antes.DataSaida;
+
+            // Objeto enviado pelo formulário: não traz DataSaida, MotivoSaida nem grupo/papel corretos.
+            var resultado = await _pessoaService.Edit(new Pessoa
+            {
+                Id = 10,
+                Cpf = "987.654.321-00",
+                Nome = "Edita Novo Nome",
+                Sexo = "F",
+                Cep = "49520-111",
+                Estado = "SE",
+                Telefone1 = "79999999999",
+                Email = "edita@gmail.com",
+                DataEntrada = DateTime.Today.AddYears(-2),
+                Ativo = 1,
+                IsentoPagamento = 1,
+                IdGrupoMusical = 99,
+                IdPapelGrupo = 2,
+                IdManequim = 1
+            });
+
+            Assert.AreEqual(System.Net.HttpStatusCode.OK, resultado);
+            var depois = _pessoaService.Get(10);
+            Assert.AreEqual("Edita Novo Nome", depois.Nome);
+            Assert.AreEqual(DateTime.Today.AddYears(-2), depois.DataEntrada);
+            Assert.AreEqual(dataSaidaOriginal, depois.DataSaida);
+            Assert.AreEqual("Mudou de cidade", depois.MotivoSaida);
+            Assert.AreEqual(1, depois.IdGrupoMusical);
+            Assert.AreEqual(1, depois.IdPapelGrupo);
+        }
+
+        [TestMethod()]
+        public async Task EditTest_CpfAlterado_NaoSalvaERetornaConflito()
+        {
+            var resultado = await _pessoaService.Edit(new Pessoa
+            {
+                Id = 1,
+                Cpf = "111.222.333-44",
+                Nome = "Nome Qualquer",
+                Sexo = "M",
+                Cep = "49520-111",
+                Estado = "SE",
+                Telefone1 = "79999999999",
+                Email = "x@gmail.com",
+                DataEntrada = DateTime.Today.AddYears(-1),
+                Ativo = 1,
+                IsentoPagamento = 1,
+                IdManequim = 1
+            });
+
+            Assert.AreEqual(System.Net.HttpStatusCode.Conflict, resultado);
+            Assert.AreNotEqual("Nome Qualquer", _pessoaService.Get(1).Nome);
+        }
+
+        [TestMethod()]
+        public async Task EditTest_PessoaInexistente_RetornaNotFound()
+        {
+            var resultado = await _pessoaService.Edit(new Pessoa
+            {
+                Id = 999,
+                Cpf = "111.222.333-44",
+                Nome = "Inexistente",
+                Sexo = "M",
+                Cep = "49520-111",
+                Estado = "SE",
+                Telefone1 = "79999999999",
+                Email = "y@gmail.com",
+                DataEntrada = DateTime.Today.AddYears(-1),
+                Ativo = 1,
+                IsentoPagamento = 1,
+                IdManequim = 1
+            });
+
+            Assert.AreEqual(System.Net.HttpStatusCode.NotFound, resultado);
+        }
     }
 
 }
