@@ -36,127 +36,117 @@ namespace Service
         /// <returns>retorna o id referente a nova entidade criada</returns>
         public async Task<HttpStatusCode> Create(Pessoa pessoa)
         {
-
             try
             {
                 pessoa.Cpf = pessoa.Cpf.Replace("-", string.Empty).Replace(".", string.Empty);
                 pessoa.Cep = pessoa.Cep.Replace("-", string.Empty);
 
+                var resultadoDatas = ValidarDatas(pessoa);
+                if (resultadoDatas != HttpStatusCode.OK)
+                {
+                    return resultadoDatas;
+                }
+
                 await _context.Pessoas.AddAsync(pessoa);
-
-                if (pessoa.DataEntrada == null && pessoa.DataNascimento == null)
-                {//Mensagem de sucesso
-                    await _context.SaveChangesAsync();
-                    return HttpStatusCode.Created;
-                }
-                else if (pessoa.DataNascimento != null)
-                {
-                    int idade = Math.Abs(pessoa.DataNascimento.Value.Year - DateTime.Now.Year);
-                    if (pessoa.DataNascimento <= DateTime.Today && idade < 120)
-                    {
-                        if (pessoa.DataEntrada != null)
-                        {//mensagem de sucesso
-
-                            await _context.SaveChangesAsync();
-                            return HttpStatusCode.Created;
-                        }
-                        else
-                        {
-                            // erro 400, data de entrada fora do escopo
-                            return HttpStatusCode.BadRequest;
-                        }
-                    }
-                    else
-                    {
-                        // erro 401, data de nascimento está fora do escopo
-                        return HttpStatusCode.NotAcceptable;
-                    }
-                }
-                else if (pessoa.DataEntrada != null)
-                {
-                    await _context.SaveChangesAsync();
-                    return HttpStatusCode.Created;
-                }
-                else
-                {
-                    // erro 400, data de entrada fora do escopo
-                    return HttpStatusCode.BadRequest;
-                }
+                await _context.SaveChangesAsync();
+                return HttpStatusCode.Created;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //Aconteceu algum erro do servidor ou interno
                 return HttpStatusCode.InternalServerError;
             }
-
         }
 
         /// <summary>
-        /// Metodo que atualiza os dados de uma pessoa/associado
+        /// Regras de data aplicadas na criacao e na edicao de uma pessoa/associado.
+        /// Data de nascimento: nao pode ser futura e a idade deve ser menor que 120 anos.
+        /// Data de entrada: nao pode ser futura.
+        /// </summary>
+        private static HttpStatusCode ValidarDatas(Pessoa pessoa)
+        {
+            var hoje = DateTime.Today;
+
+            if (pessoa.DataNascimento != null)
+            {
+                var nascimento = pessoa.DataNascimento.Value.Date;
+                int idade = hoje.Year - nascimento.Year;
+                if (hoje < nascimento.AddYears(idade))
+                {
+                    idade--;
+                }
+
+                if (nascimento > hoje || idade >= 120)
+                {
+                    return HttpStatusCode.NotAcceptable;
+                }
+            }
+
+            if (pessoa.DataEntrada != null && pessoa.DataEntrada.Value.Date > hoje)
+            {
+                return HttpStatusCode.BadRequest;
+            }
+
+            return HttpStatusCode.OK;
+        }
+
+        /// <summary>
+        /// Metodo que atualiza os dados de uma pessoa/associado.
+        /// Atualiza apenas os campos editados no formulario; grupo, papel, data de saida e
+        /// motivo de saida permanecem como estao no banco.
         /// </summary>
         /// <param name="pessoa">dados do associado</param>
         public async Task<HttpStatusCode> Edit(Pessoa pessoa)
         {
-            //Criar excecao para data de nascimento, etc
             try
             {
+                var pessoaDb = await _context.Pessoas.FindAsync(pessoa.Id);
+                if (pessoaDb == null)
+                {
+                    return HttpStatusCode.NotFound;
+                }
+
                 pessoa.Cpf = pessoa.Cpf.Replace("-", string.Empty).Replace(".", string.Empty);
                 pessoa.Cep = pessoa.Cep.Replace("-", string.Empty);
 
-                var pessoaDb = await _context.Pessoas.Where(p => p.Id == pessoa.Id).AsNoTracking().SingleOrDefaultAsync();
-                if (pessoaDb != null && pessoaDb.Cpf == pessoa.Cpf)
+                // O CPF identifica o login do associado; alterá-lo deixaria o usuário Identity desincronizado.
+                if (pessoaDb.Cpf != pessoa.Cpf)
                 {
-                    pessoa.IdGrupoMusical = pessoaDb.IdGrupoMusical;
-                    pessoa.IdPapelGrupo = pessoaDb.IdPapelGrupo;
+                    return HttpStatusCode.Conflict;
+                }
 
-                    _context.Pessoas.Update(pessoa);
-                }
-                if (pessoa.DataEntrada == null && pessoa.DataNascimento == null)
-                {//Mensagem de sucesso
-                    await _context.SaveChangesAsync();
-                    return HttpStatusCode.OK;
-                }
-                else if (pessoa.DataNascimento != null)
+                var resultadoDatas = ValidarDatas(pessoa);
+                if (resultadoDatas != HttpStatusCode.OK)
                 {
-                    int idade = Math.Abs(pessoa.DataNascimento.Value.Year - DateTime.Now.Year);
-                    if (pessoa.DataNascimento <= DateTime.Now && idade < 120)
-                    {
-                        if (pessoa.DataEntrada == null || pessoa.DataEntrada < DateTime.Now)
-                        {//mensagem de sucesso
+                    return resultadoDatas;
+                }
 
-                            await _context.SaveChangesAsync();
-                            return HttpStatusCode.OK;
-                        }
-                        else
-                        {
-                            // erro 400, data de entrada fora do escopo
-                            return HttpStatusCode.BadRequest;
-                        }
-                    }
-                    else
-                    {
-                        // erro 401, data de nascimento está fora do escopo
-                        return HttpStatusCode.NotAcceptable;
-                    }
-                }
-                else if (pessoa.DataEntrada == null || pessoa.DataEntrada < DateTime.Now)
-                {
-                    await _context.SaveChangesAsync();
-                    return HttpStatusCode.OK;
-                }
-                else
-                {
-                    // erro 400, data de entrada fora do escopo
-                    return HttpStatusCode.BadRequest;
-                }
+                pessoaDb.Nome = pessoa.Nome;
+                pessoaDb.Sexo = pessoa.Sexo;
+                pessoaDb.Cep = pessoa.Cep;
+                pessoaDb.Rua = pessoa.Rua;
+                pessoaDb.Numero = pessoa.Numero;
+                pessoaDb.Complemento = pessoa.Complemento;
+                pessoaDb.Bairro = pessoa.Bairro;
+                pessoaDb.Cidade = pessoa.Cidade;
+                pessoaDb.Estado = pessoa.Estado;
+                pessoaDb.DataNascimento = pessoa.DataNascimento;
+                pessoaDb.DataEntrada = pessoa.DataEntrada;
+                pessoaDb.Telefone1 = pessoa.Telefone1;
+                pessoaDb.Telefone2 = pessoa.Telefone2;
+                pessoaDb.Email = pessoa.Email;
+                pessoaDb.Ativo = pessoa.Ativo;
+                pessoaDb.IsentoPagamento = pessoa.IsentoPagamento;
+                pessoaDb.IdManequim = pessoa.IdManequim;
+
+                await _context.SaveChangesAsync();
+                return HttpStatusCode.OK;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //Aconteceu algum erro do servidor ou interno
                 return HttpStatusCode.InternalServerError;
             }
-
-
         }
 
         /// <summary>
